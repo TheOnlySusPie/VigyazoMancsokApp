@@ -484,6 +484,18 @@ body {
   color: #168673;
 }
 
+.report-submit-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.report-error {
+  margin: 0;
+  color: #c5555a;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
 .report-submit-button {
   min-height: 3.7rem;
   margin-bottom: 0.5rem;
@@ -534,6 +546,45 @@ body {
   box-shadow: 0 3px 10px rgba(34, 74, 68, 0.34);
   clip-path: polygon(50% 0, 100% 100%, 50% 79%, 0 100%);
   content: "";
+}
+
+.report-marker {
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 3px solid #fff;
+  border-radius: 50% 50% 50% 0;
+  background: #168673;
+  box-shadow: 0 3px 10px rgba(34, 74, 68, 0.4);
+  cursor: pointer;
+  transform: rotate(-45deg);
+}
+
+.report-marker-injured {
+  background: #e29a2f;
+}
+
+.report-marker-danger {
+  background: #d4575c;
+}
+
+.report-popup {
+  display: grid;
+  max-width: 12rem;
+  gap: 0.35rem;
+  color: #172b27;
+}
+
+.report-popup img {
+  width: 100%;
+  max-height: 8rem;
+  border-radius: 0.6rem;
+  object-fit: cover;
+}
+
+.report-popup p {
+  margin: 0;
+  color: #687873;
+  font-size: 0.85rem;
 }
 
 @keyframes location-pulse {

@@ -2,6 +2,54 @@ import React, { useEffect, useRef } from "react";
 import * as maplibregl from "maplibre-gl";
 import { Crosshair, PawPrint } from "lucide-react";
 import "maplibre-gl/dist/maplibre-gl.css"
+import { retriveReports } from "../../services/retriveService";
+import type { AnimalReport } from "../../interfaces/reports";
+
+const REPORT_RADIUS_KM = 10;
+
+const PET_LABELS: Record<AnimalReport['petType'], string> = {
+    dog: 'Kutya',
+    cat: 'Macska',
+    other: 'Egyéb állat',
+};
+
+const STATUS_LABELS: Record<AnimalReport['status'], string> = {
+    healthy: 'Jól van',
+    injured: 'Sérült',
+    danger: 'Veszélyben',
+};
+
+function createReportMarkerElement(report: AnimalReport): HTMLElement {
+    const element = document.createElement('div');
+    element.className = `report-marker report-marker-${report.status}`;
+    element.setAttribute('role', 'img');
+    element.setAttribute('aria-label', `${PET_LABELS[report.petType]} - ${STATUS_LABELS[report.status]}`);
+    return element;
+}
+
+function createReportPopupContent(report: AnimalReport): HTMLElement {
+    const container = document.createElement('div');
+    container.className = 'report-popup';
+
+    if (report.photoUrl) {
+        const image = document.createElement('img');
+        image.src = report.photoUrl;
+        image.alt = 'A bejelentett állat fotója';
+        container.appendChild(image);
+    }
+
+    const title = document.createElement('strong');
+    title.textContent = `${PET_LABELS[report.petType]} · ${STATUS_LABELS[report.status]}`;
+    container.appendChild(title);
+
+    if (report.description) {
+        const description = document.createElement('p');
+        description.textContent = report.description;
+        container.appendChild(description);
+    }
+
+    return container;
+}
 
 interface MapViewProps {
     userLocation: {
@@ -137,6 +185,35 @@ export function MapView({ userLocation: { latitude, longitude } }: MapViewProps)
             map.current = null;
         }
     }, [])
+
+    useEffect(() => {
+        const currentMap = map.current;
+        if (!currentMap) return;
+
+        let cancelled = false;
+        const markers: maplibregl.Marker[] = [];
+
+        retriveReports({ latitude, longitude }, REPORT_RADIUS_KM)
+            .then((reports) => {
+                if (cancelled) return;
+
+                for (const report of reports) {
+                    const marker = new maplibregl.Marker({ element: createReportMarkerElement(report), anchor: 'bottom' })
+                        .setLngLat([report.location.longitude, report.location.latitude])
+                        .setPopup(new maplibregl.Popup({ offset: 28 }).setDOMContent(createReportPopupContent(report)))
+                        .addTo(currentMap);
+                    markers.push(marker);
+                }
+            })
+            .catch((error) => {
+                console.error("Nem sikerült lekérni a bejelentéseket: ", error);
+            });
+
+        return () => {
+            cancelled = true;
+            markers.forEach((marker) => marker.remove());
+        };
+    }, [latitude, longitude])
 
     return (
         <div className="map-view-shell">

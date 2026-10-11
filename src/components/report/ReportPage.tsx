@@ -3,6 +3,7 @@ import { Cat, Dog, PawPrint, ShieldCheck, Send } from 'lucide-react'
 import { ReportChoiceGroup } from './ReportChoiceGroup'
 import { ReportLocationCard } from './ReportLocationCard'
 import { ReportPhotoCard } from './ReportPhotoCard'
+import { createAnimalReport } from '../../services/reportService'
 
 type PetType = 'dog' | 'cat' | 'other'
 type PetStatus = 'healthy' | 'injured' | 'danger'
@@ -18,6 +19,37 @@ export function ReportPage({ userLocation, onSubmitted }: ReportPageProps): Reac
   const [petType, setPetType] = useState<PetType>('dog')
   const [status, setStatus] = useState<PetStatus>('healthy')
   const [description, setDescription] = useState('')
+  const [isSubmitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
+
+  const handleSubmit = async (event: React.SubmitEvent) => {
+    event.preventDefault()
+
+    if (!location) {
+      setSubmitError('A helymeghatározás szükséges a bejelentéshez.')
+      return
+    }
+
+    setSubmitting(true)
+    setSubmitError(null)
+
+    try {
+      await createAnimalReport({
+        petType,
+        status,
+        description,
+        photoUrl: photo,
+        location,
+      })
+
+      onSubmitted()
+    } catch (error) {
+      console.error('Nem sikerült menteni a bejelentést:', error)
+      setSubmitError('A bejelentést nem sikerült elküldeni. Próbáld újra.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
 
   return (
     <section className="report-page" aria-labelledby="report-title">
@@ -29,10 +61,7 @@ export function ReportPage({ userLocation, onSubmitted }: ReportPageProps): Reac
 
       <form
         className="report-content"
-        onSubmit={(event) => {
-          event.preventDefault()
-          onSubmitted()
-        }}
+        onSubmit={handleSubmit}
       >
         <ReportPhotoCard image={photo} onImageChange={setPhoto} />
         <ReportLocationCard
@@ -85,9 +114,15 @@ export function ReportPage({ userLocation, onSubmitted }: ReportPageProps): Reac
           A pontos helyet csak az állat mentésében részt vevők kapják meg.
         </p>
 
-        <button className="report-submit-button" type="submit">
+        {submitError && (
+          <p className="report-error" role="alert">
+            {submitError}
+          </p>
+        )}
+
+        <button className="report-submit-button" type="submit" disabled={isSubmitting}>
           <Send aria-hidden="true" />
-          Bejelentés beküldése
+          {isSubmitting ? 'Küldés...' : 'Bejelentés beküldése'}
         </button>
       </form>
     </section>
