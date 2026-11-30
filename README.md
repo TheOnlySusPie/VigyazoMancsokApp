@@ -13,6 +13,11 @@ A modern, production-ready Progressive Web Application (PWA) template built with
 
 ## 🚀 Getting Started
 
+### Firebase report submissions
+Configure the `VITE_FIREBASE_*` values in `.env.local` using your Firebase web app settings, then restart the development server after changing them.
+
+In the Firebase console, open the project associated with your web app's API key, select **Authentication > Get started**, and enable **Sign-in method > Anonymous**. An `auth/configuration-not-found` error can mean Authentication has not been initialized for that project or that the app is using a different project's API key. Create a Cloud Firestore database. Ensure the Firestore security rules allow authenticated users to create documents in `reports` and, if the rules validate `createdBy`, require it to match `request.auth.uid`. Anonymous users are authenticated users, so restrict other operations and validate report data as appropriate for your application. Add the app's domain under Authentication's authorized domains when needed.
+
 ### Development
 ```bash
 npm run dev
