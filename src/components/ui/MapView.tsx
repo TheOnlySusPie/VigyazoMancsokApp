@@ -118,10 +118,10 @@ export function MapView({ userLocation: { latitude, longitude } }: MapViewProps)
                     marker.setLngLat(userCoords);
 
                     if(isFirstLocationFix) {
-                        map.current?.flyTo({ center: userCoords, zoom: 14 })
+                        // map.current?.flyTo({ center: userCoords, zoom: 14 })
                         isFirstLocationFix = false;
                     } else {
-                        map.current?.panTo(userCoords, {animate: true})
+                        //map.current?.panTo(userCoords, {animate: true})
                     }
 
                     if(heading != null && heading != undefined) {

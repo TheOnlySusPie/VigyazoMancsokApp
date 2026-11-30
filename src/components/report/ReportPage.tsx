@@ -45,7 +45,20 @@ export function ReportPage({ userLocation, onSubmitted }: ReportPageProps): Reac
       onSubmitted()
     } catch (error) {
       console.error('Nem sikerült menteni a bejelentést:', error)
-      setSubmitError('A bejelentést nem sikerült elküldeni. Próbáld újra.')
+      const code = typeof error === 'object' && error !== null && 'code' in error ? error.code : null
+      if (code === 'auth/operation-not-allowed') {
+        setSubmitError('A névtelen bejelentkezés nincs engedélyezve a Firebase projektben.')
+      } else if (code === 'auth/configuration-not-found') {
+        setSubmitError('A Firebase Authentication nincs beállítva. Ellenőrizd a Firebase projektet és engedélyezd a névtelen bejelentkezést.')
+      } else if (code === 'auth/unauthorized-domain') {
+        setSubmitError('Ez a domain nincs engedélyezve a Firebase hitelesítésben.')
+      } else if (code === 'auth/invalid-api-key' || code === 'auth/api-key-not-valid') {
+        setSubmitError('Érvénytelen Firebase API-kulcs. Ellenőrizd az alkalmazás beállításait.')
+      } else if (code === 'permission-denied') {
+        setSubmitError('A Firestore biztonsági szabályai nem engedélyezik a bejelentés mentését.')
+      } else {
+        setSubmitError('A bejelentést nem sikerült elküldeni. Próbáld újra.')
+      }
     } finally {
       setSubmitting(false)
     }
